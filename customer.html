@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SRM Chettinad Hotel — Order Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--saffron:#E8882A;--saffron-dark:#C26A10;--saffron-light:#FDF0E0;--terra:#B94A2C;--cream:#FDF8F0;--dark:#1C1208;--text:#3B2A14;--muted:#7A6348;--border:rgba(185,74,44,0.15);--green:#2D7A47;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);}
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:var(--dark);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:68px;border-bottom:2px solid var(--saffron);}
+.nav-brand{display:flex;align-items:center;gap:12px;}
+.nav-emblem{width:42px;height:42px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:16px;color:#fff;font-weight:800;}
+.nav-brand h1{font-family:'Playfair Display',serif;font-size:1.15rem;color:#fff;line-height:1.2;}
+.nav-brand span{font-size:.7rem;color:var(--saffron);letter-spacing:.1em;text-transform:uppercase;display:block;}
+.nav-actions{display:flex;align-items:center;gap:14px;}
+.notif-btn{position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;transition:background .2s;}
+.notif-btn:hover{background:rgba(255,255,255,.15);}
+.notif-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#e74c3c;border:2px solid var(--dark);display:none;}
+.notif-dot.show{display:block;}
+.cart-btn{background:var(--saffron);color:#fff;border:none;border-radius:50px;padding:9px 20px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s;}
+.cart-btn:hover{background:var(--saffron-dark);}
+.cart-count{background:var(--terra);border-radius:50%;width:20px;height:20px;font-size:.72rem;display:flex;align-items:center;justify-content:center;}
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--dark) 0%,#3B1A08 55%,#5C2A12 100%);padding:4.5rem 2.5rem 3.5rem;display:flex;align-items:center;justify-content:space-between;min-height:380px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 30-30 30L0 30z' fill='%23E8882A' fill-opacity='.05'/%3E%3C/svg%3E") repeat;}
+.hero-text{position:relative;z-index:1;max-width:500px;}
+.hero-badge{display:inline-block;background:rgba(232,136,42,.18);color:var(--saffron);border:1px solid rgba(232,136,42,.4);border-radius:50px;padding:5px 16px;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.2rem;}
+.hero h2{font-family:'Playfair Display',serif;font-size:3rem;color:#fff;line-height:1.1;margin-bottom:.8rem;}
+.hero h2 em{color:var(--saffron);font-style:italic;}
+.hero p{color:#bbb;font-size:.95rem;line-height:1.7;margin-bottom:1.8rem;}
+.hero-btn{background:var(--saffron);color:#fff;border:none;border-radius:50px;padding:13px 30px;font-family:'DM Sans',sans-serif;font-size:.95rem;cursor:pointer;transition:all .2s;}
+.hero-btn:hover{background:var(--saffron-dark);transform:translateY(-1px);}
+.hero-stats{display:flex;gap:2rem;margin-top:2rem;}
+.stat span{display:block;font-size:1.5rem;font-weight:600;color:var(--saffron);}
+.stat small{font-size:.75rem;color:#888;}
+.hero-visual{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;align-items:flex-end;}
+.hcard{background:rgba(255,255,255,.07);border:1px solid rgba(232,136,42,.25);border-radius:14px;padding:14px 20px;text-align:center;min-width:160px;animation:float 3s ease-in-out infinite;}
+.hcard:nth-child(2){animation-delay:1s;margin-right:20px;}
+.hcard:nth-child(3){animation-delay:1.8s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.hcard .he{font-size:2.2rem;}
+.hcard p{color:#fff;font-size:.82rem;margin-top:4px;}
+.hcard .hp{color:var(--saffron);font-weight:600;}
+/* OFFER BANNER */
+.offer-bar{background:linear-gradient(90deg,var(--terra),#E8441C,var(--saffron));padding:10px 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.offer-bar span{color:#fff;font-size:.85rem;}
+.offer-bar strong{background:rgba(255,255,255,.2);padding:3px 12px;border-radius:50px;border:1px dashed rgba(255,255,255,.5);letter-spacing:.08em;}
+/* DELIVERY INFO */
+.delivery-info{background:#fff;border-bottom:1px solid var(--border);padding:12px 2.5rem;display:flex;gap:2rem;align-items:center;flex-wrap:wrap;}
+.dinfo-item{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);}
+.dinfo-item strong{color:var(--text);}
+.free-tag{background:#e8f5e9;color:var(--green);font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:50px;border:1px solid #a5d6a7;}
+/* SECTION */
+.section{padding:2.5rem 2.5rem;}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:.3rem;}
+.sec-sub{color:var(--muted);font-size:.88rem;margin-bottom:1.8rem;}
+/* CATEGORIES */
+.cats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2rem;}
+.cat{padding:9px 20px;border-radius:50px;border:1.5px solid var(--border);background:#fff;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.cat:hover{border-color:var(--saffron);color:var(--saffron);}
+.cat.active{background:var(--saffron);color:#fff;border-color:var(--saffron);}
+/* MENU GRID */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;}
+.mcard{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--border);transition:box-shadow .2s,transform .2s;}
+.mcard:hover{box-shadow:0 8px 28px rgba(185,74,44,.1);transform:translateY(-2px);}
+.mcard.unavailable{opacity:.55;pointer-events:none;}
+.cimg{height:150px;display:flex;align-items:center;justify-content:center;font-size:3.8rem;position:relative;}
+.cimg.warm{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);}
+.cimg.rich{background:linear-gradient(135deg,#FBE9E7,#FFCCBC);}
+.cimg.grn{background:linear-gradient(135deg,#E8F5E9,#C8E6C9);}
+.cimg.gold{background:linear-gradient(135deg,#FFFDE7,#FFF9C4);}
+.vbadge,.nvbadge{position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:3px;border:1.5px solid;display:flex;align-items:center;justify-content:center;}
+.vbadge{border-color:var(--green);}
+.vbadge::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);display:block;}
+.nvbadge{border-color:var(--terra);}
+.nvbadge::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--terra);display:block;}
+.bs-tag{position:absolute;top:8px;left:8px;background:var(--saffron);color:#fff;font-size:.68rem;padding:3px 9px;border-radius:50px;font-weight:500;}
+.offer-tag{position:absolute;bottom:8px;left:8px;background:#e74c3c;color:#fff;font-size:.68rem;padding:3px 9px;border-radius:50px;font-weight:600;}
+.unavail-tag{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:.9rem;border-radius:0;}
+.cbody{padding:14px 16px;}
+.cbody h3{font-size:.95rem;font-weight:500;margin-bottom:3px;}
+.cbody p{font-size:.8rem;color:var(--muted);line-height:1.5;margin-bottom:10px;min-height:44px;}
+.cfoot{display:flex;align-items:center;justify-content:space-between;}
+.cprice{font-size:1rem;font-weight:600;color:var(--terra);}
+.cprice s{font-size:.8rem;color:#bbb;font-weight:400;margin-right:4px;}
+.cprice .orig{color:var(--terra);}
+.stars{color:var(--saffron);font-size:.75rem;margin-bottom:5px;}
+.add-btn{background:var(--saffron-light);color:var(--saffron-dark);border:1.5px solid var(--saffron);border-radius:8px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;}
+.add-btn:hover{background:var(--saffron);color:#fff;}
+.qty-ctrl{display:flex;align-items:center;gap:8px;background:var(--saffron-light);border-radius:8px;padding:5px 9px;}
+.qty-ctrl button{background:var(--saffron);color:#fff;border:none;border-radius:5px;width:22px;height:22px;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qty-ctrl span{font-size:.88rem;font-weight:500;min-width:14px;text-align:center;color:var(--saffron-dark);}
+/* CART SIDEBAR */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;}
+.cart-overlay.open{opacity:1;pointer-events:all;}
+.cart-panel{position:fixed;top:0;right:-420px;width:400px;height:100vh;background:#fff;z-index:201;display:flex;flex-direction:column;box-shadow:-4px 0 32px rgba(0,0,0,.15);transition:right .35s cubic-bezier(.4,0,.2,1);}
+.cart-panel.open{right:0;}
+.cart-hd{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.cart-hd h3{font-family:'Playfair Display',serif;font-size:1.2rem;}
+.close-x{background:none;border:1px solid var(--border);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:1rem;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+.cart-body{flex:1;overflow-y:auto;padding:14px 22px;}
+.ci{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);}
+.ci-icon{font-size:1.8rem;flex-shrink:0;}
+.ci-info{flex:1;}
+.ci-info h4{font-size:.9rem;font-weight:500;}
+.ci-info p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px;}
+.ci-price{font-weight:600;color:var(--terra);font-size:.92rem;}
+.ci-qty{display:flex;align-items:center;gap:7px;}
+.ci-qty button{background:var(--saffron-light);color:var(--saffron-dark);border:1px solid var(--saffron);border-radius:4px;width:22px;height:22px;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ci-qty span{font-size:.85rem;font-weight:500;min-width:14px;text-align:center;}
+.cart-ft{padding:18px 22px;border-top:1px solid var(--border);}
+.cart-sums{background:var(--cream);border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.cs-row{display:flex;justify-content:space-between;font-size:.84rem;padding:3px 0;}
+.cs-row.del{color:var(--terra);font-weight:500;}
+.cs-row.del.free{color:var(--green);}
+.cs-row.total{border-top:1px solid var(--border);margin-top:6px;padding-top:8px;font-weight:600;font-size:1rem;}
+.del-note{font-size:.75rem;color:var(--muted);text-align:center;margin-bottom:10px;}
+.del-note span{color:var(--green);font-weight:500;}
+.cod-box{display:flex;align-items:center;gap:8px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:.82rem;color:var(--green);font-weight:500;}
+.go-checkout{width:100%;background:var(--saffron);color:#fff;border:none;border-radius:10px;padding:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;cursor:pointer;transition:background .2s;}
+.go-checkout:hover{background:var(--saffron-dark);}
+.empty-cart{text-align:center;padding:3rem 1rem;color:var(--muted);}
+.empty-cart .ei{font-size:3rem;margin-bottom:1rem;}
+/* CHECKOUT MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:460px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:95vh;display:flex;flex-direction:column;}
+.modal-top{background:var(--dark);padding:18px 22px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.modal-top h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:#fff;}
+.modal-top button{background:rgba(255,255,255,.1);border:none;border-radius:7px;color:#fff;width:30px;height:30px;cursor:pointer;font-size:1rem;}
+.modal-inner{padding:22px;overflow-y:auto;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:.78rem;font-weight:500;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.fg input,.fg textarea,.fg select{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text);background:#fff;outline:none;transition:border-color .2s;}
+.fg input:focus,.fg textarea:focus{border-color:var(--saffron);}
+.fg textarea{resize:vertical;min-height:65px;}
+.ferr{color:#c0392b;font-size:.75rem;margin-top:4px;display:none;}
+.pay-box{background:#e8f5e9;border:2px solid #81c784;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin:14px 0;}
+.pay-box .pi{font-size:1.6rem;}
+.pay-box div strong{display:block;font-size:.92rem;color:#1B5E20;}
+.pay-box div span{font-size:.78rem;color:#388E3C;}
+.order-mini{background:var(--cream);border-radius:10px;padding:12px 14px;margin-bottom:14px;}
+.order-mini h4{font-size:.8rem;font-weight:500;color:var(--muted);margin-bottom:8px;}
+.omi{display:flex;justify-content:space-between;font-size:.82rem;padding:2px 0;}
+.omi.del{color:var(--terra);}
+.omi.del.free{color:var(--green);}
+.omi.total{border-top:1px solid var(--border);margin-top:6px;padding-top:7px;font-weight:600;font-size:.9rem;}
+.place-btn{width:100%;background:var(--saffron);color:#fff;border:none;border-radius:10px;padding:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;cursor:pointer;transition:background .2s;}
+.place-btn:hover{background:var(--saffron-dark);}
+/* SUCCESS */
+.success-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;display:none;align-items:center;justify-content:center;}
+.success-bg.open{display:flex;}
+.success-box{background:#fff;border-radius:20px;padding:36px 32px;text-align:center;max-width:380px;width:90%;}
+.sicon{font-size:4rem;margin-bottom:1rem;}
+.success-box h3{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:.5rem;color:var(--green);}
+.success-box p{color:var(--muted);font-size:.87rem;line-height:1.6;margin-bottom:1.2rem;}
+.order-id-badge{background:var(--cream);border-radius:10px;padding:10px 20px;display:inline-block;font-weight:600;color:var(--terra);font-size:1.05rem;letter-spacing:.04em;margin-bottom:1.2rem;border:1px dashed var(--terra);}
+.ok-btn{background:var(--saffron);color:#fff;border:none;border-radius:50px;padding:12px 30px;font-family:'DM Sans',sans-serif;font-size:.92rem;cursor:pointer;margin-top:6px;}
+/* NOTIFICATION */
+.notif-panel{position:fixed;top:76px;right:1.5rem;width:340px;background:#fff;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.18);z-index:150;display:none;overflow:hidden;border:1px solid var(--border);}
+.notif-panel.open{display:block;}
+.notif-head{background:var(--dark);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;}
+.notif-head span{color:#fff;font-weight:500;font-size:.92rem;}
+.notif-head button{background:none;border:none;color:#aaa;cursor:pointer;font-size:1.1rem;}
+.notif-list{max-height:300px;overflow-y:auto;}
+.notif-item{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start;}
+.notif-item.unread{background:#fff8f0;}
+.notif-icon{font-size:1.6rem;flex-shrink:0;}
+.notif-content h4{font-size:.88rem;font-weight:500;margin-bottom:3px;}
+.notif-content p{font-size:.78rem;color:var(--muted);}
+.notif-content .ntime{font-size:.72rem;color:#bbb;margin-top:4px;}
+.no-notif{padding:2rem;text-align:center;color:var(--muted);font-size:.85rem;}
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:11px 22px;border-radius:50px;font-size:.85rem;z-index:500;transition:transform .3s;white-space:nowrap;border:1px solid var(--saffron);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+/* ON THE WAY BANNER */
+.onway-banner{position:fixed;top:68px;left:0;right:0;z-index:90;background:linear-gradient(90deg,#1565C0,#1976D2);color:#fff;padding:12px 2.5rem;display:flex;align-items:center;justify-content:space-between;transform:translateY(-100%);transition:transform .4s;box-shadow:0 3px 12px rgba(0,0,0,.2);}
+.onway-banner.show{transform:translateY(0);}
+.onway-banner p{font-size:.9rem;font-weight:500;}
+.onway-banner span{font-size:.82rem;opacity:.85;}
+.onway-close{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:.8rem;}
+footer{background:var(--dark);color:#ccc;text-align:center;padding:2rem;font-size:.85rem;margin-top:2rem;}
+@media(max-width:700px){nav{padding:0 1rem;}.hero{flex-direction:column;padding:3rem 1.2rem 2rem;}.hero h2{font-size:2rem;}.hero-visual{display:none;}.section{padding:1.8rem 1.2rem;}.cart-panel{width:100%;right:-100%;}
+.offer-bar,.delivery-info{padding:10px 1.2rem;}.notif-panel{right:.5rem;width:calc(100vw - 1rem);}}
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION: On the Way Banner -->
+<div class="onway-banner" id="onwayBanner">
+  <div>
+    <p>🛵 Your order is on the way!</p>
+    <span id="onwayMsg">Our delivery partner is heading to your location. Please keep cash ready.</span>
+  </div>
+  <button class="onway-close" onclick="closeOnwayBanner()">Got it ✓</button>
+</div>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-emblem">SRM</div>
+    <h1>SRM Chettinad Hotel<span>Authentic Chettinad Cuisine</span></h1>
+  </div>
+  <div class="nav-actions">
+    <button class="notif-btn" onclick="toggleNotifPanel()" title="Notifications">
+      🔔<span class="notif-dot" id="notifDot"></span>
+    </button>
+    <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</nav>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-head"><span>🔔 Notifications</span><button onclick="toggleNotifPanel()">✕</button></div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-badge">🌶️ Authentic Chettinad Recipes</div>
+    <h2>Bold Spices.<br><em>Rich Flavours.</em><br>Real Heritage.</h2>
+    <p>Handpicked spices, slow-cooked perfection & generations of Chettinad tradition.</p>
+    <button class="hero-btn" onclick="document.getElementById('menuSec').scrollIntoView({behavior:'smooth'})">Order Now →</button>
+    <div class="hero-stats">
+      <div class="stat"><span>4.8★</span><small>Rating</small></div>
+      <div class="stat"><span>30 min</span><small>Avg Delivery</small></div>
+      <div class="stat"><span>50+</span><small>Dishes</small></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hcard"><div class="he">🍛</div><p>Chettinad Biryani</p><p class="hp">₹220</p></div>
+    <div class="hcard"><div class="he">🍗</div><p>Pepper Chicken</p><p class="hp">₹280</p></div>
+    <div class="hcard"><div class="he">☕</div><p>Filter Coffee</p><p class="hp">₹40</p></div>
+  </div>
+</section>
+
+<div class="offer-bar">
+  <span>🎉 Special Offer: Use code <strong>SRMFEST10</strong> for 10% off on your first order!</span>
+  <span>📞 <strong>+91 98765 43210</strong></span>
+</div>
+<div class="delivery-info">
+  <div class="dinfo-item">🛵 <div><strong>Delivery Charge</strong><br>Below ₹300 → ₹50 | Above ₹300 → <span class="free-tag">FREE</span></div></div>
+  <div class="dinfo-item">💵 <div><strong>Payment</strong><br>Cash on Delivery only</div></div>
+  <div class="dinfo-item">⏱ <div><strong>Delivery Time</strong><br>25–35 minutes</div></div>
+</div>
+
+<section class="section" id="menuSec">
+  <h2 class="sec-title">Our Menu</h2>
+  <p class="sec-sub">Fresh, flavourful & made to order — just for you.</p>
+  <div class="cats" id="catBtns">
+    <button class="cat active" onclick="filterMenu('all',this)">All</button>
+    <button class="cat" onclick="filterMenu('biryani',this)">🍛 Biryani</button>
+    <button class="cat" onclick="filterMenu('curries',this)">🥘 Curries</button>
+    <button class="cat" onclick="filterMenu('snacks',this)">🥐 Snacks</button>
+    <button class="cat" onclick="filterMenu('breads',this)">🫓 Breads</button>
+    <button class="cat" onclick="filterMenu('desserts',this)">🍮 Desserts</button>
+    <button class="cat" onclick="filterMenu('drinks',this)">🥤 Drinks</button>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- CART OVERLAY + PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-hd"><h3>🛒 Your Order</h3><button class="close-x" onclick="closeCart()">✕</button></div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-ft">
+    <div class="cart-sums" id="cartSums"></div>
+    <div class="del-note" id="delNote"></div>
+    <div class="cod-box">💵 <span>Cash on Delivery — Pay when your order arrives</span></div>
+    <button class="go-checkout" onclick="openCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-top"><h3>Complete Your Order</h3><button onclick="closeCheckout()">✕</button></div>
+    <div class="modal-inner">
+      <div class="fg"><label>Full Name *</label><input type="text" id="fname" placeholder="Your full name"/><div class="ferr" id="nameErr">Please enter your name</div></div>
+      <div class="fg"><label>📞 Mobile Number *</label><input type="tel" id="fphone" placeholder="+91 XXXXX XXXXX" maxlength="15"/><div class="ferr" id="phoneErr">Please enter a valid 10-digit mobile number</div></div>
+      <div class="fg"><label>📍 Delivery Location / Address *</label><textarea id="faddr" placeholder="House No., Street, Area, City, Pincode..."></textarea><div class="ferr" id="addrErr">Please enter your delivery address</div></div>
+      <div class="fg"><label>Special Instructions (optional)</label><input type="text" id="fnote" placeholder="e.g. Less spicy, extra gravy, ring doorbell..."/></div>
+      <div class="pay-box"><div class="pi">💵</div><div><strong>Cash on Delivery</strong><span>Pay when your food arrives at your doorstep</span></div></div>
+      <div class="order-mini" id="orderMini"></div>
+      <button class="place-btn" onclick="placeOrder()">🎉 Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-bg" id="successBg">
+  <div class="success-box">
+    <div class="sicon">🎉</div>
+    <h3>Order Placed!</h3>
+    <p>Your Chettinad feast is being prepared! Our delivery partner will arrive in 25–35 minutes. Please keep cash ready.</p>
+    <div class="order-id-badge" id="successId">Order #SRM-0001</div>
+    <p style="font-size:.8rem;color:var(--muted);">📞 For queries: <strong style="color:var(--terra);">+91 98765 43210</strong></p>
+    <button class="ok-btn" onclick="closeSuccess()">Continue Ordering</button>
+  </div>
+</div>
+
+<footer>📞 <strong style="color:var(--saffron)">+91 98765 43210</strong> &nbsp;|&nbsp; © 2024 <span style="color:var(--saffron)">SRM Chettinad Hotel</span> · Authentic Chettinad Cuisine · Tamil Nadu</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DEFAULTS=[
+  {id:1,name:"Chettinad Chicken Biryani",desc:"Slow-cooked basmati with kalpasi & country chicken.",price:220,emoji:"🍛",cat:"biryani",type:"nonveg",bestseller:true,rating:5,available:true,offer:0},
+  {id:2,name:"Mutton Biryani",desc:"Tender mutton, aged basmati & aromatic whole spices, dum-style.",price:280,emoji:"🍲",cat:"biryani",type:"nonveg",bestseller:false,rating:5,available:true,offer:0},
+  {id:3,name:"Vegetable Biryani",desc:"Garden-fresh vegetables in fragrant basmati rice.",price:170,emoji:"🥗",cat:"biryani",type:"veg",bestseller:false,rating:4,available:true,offer:0},
+  {id:4,name:"Egg Biryani",desc:"Boiled eggs nestled in spiced biryani rice with crispy onions.",price:190,emoji:"🍳",cat:"biryani",type:"nonveg",bestseller:false,rating:4,available:true,offer:0},
+  {id:5,name:"Chettinad Pepper Chicken",desc:"Bold kali mirch & fresh masala slow-cooked with free-range chicken.",price:280,emoji:"🍗",cat:"curries",type:"nonveg",bestseller:true,rating:5,available:true,offer:0},
+  {id:6,name:"Crab Masala",desc:"Fresh crab in fiery Chettinad masala with coconut paste.",price:350,emoji:"🦀",cat:"curries",type:"nonveg",bestseller:false,rating:5,available:true,offer:0},
+  {id:7,name:"Kuzhi Paniyaram",desc:"Crispy rice dumplings with coconut chutney & sambar.",price:120,emoji:"🥐",cat:"snacks",type:"veg",bestseller:true,rating:5,available:true,offer:0},
+  {id:8,name:"Mutton Kola Urundai",desc:"Spiced minced mutton koftas deep-fried golden crisp.",price:160,emoji:"🍡",cat:"snacks",type:"nonveg",bestseller:false,rating:4,available:true,offer:0},
+  {id:9,name:"Parota",desc:"Flaky layered South Indian parotta — best with Pepper Chicken.",price:30,emoji:"🫓",cat:"breads",type:"veg",bestseller:false,rating:4,available:true,offer:0},
+  {id:10,name:"Kavuni Arisi Payasam",desc:"Black rice pudding with jaggery & coconut milk.",price:90,emoji:"🍮",cat:"desserts",type:"veg",bestseller:false,rating:5,available:true,offer:0},
+  {id:11,name:"Filter Coffee",desc:"Traditional South Indian drip coffee with frothy milk.",price:40,emoji:"☕",cat:"drinks",type:"veg",bestseller:true,rating:5,available:true,offer:0},
+  {id:12,name:"Neer Mor",desc:"Cooling spiced buttermilk with ginger & curry leaves.",price:50,emoji:"🥤",cat:"drinks",type:"veg",bestseller:false,rating:5,available:true,offer:0}
+];
+var BG={biryani:"warm",curries:"rich",snacks:"gold",breads:"gold",desserts:"grn",drinks:"grn"};
+var cart={};
+var orderCounter=1;
+
+function getMenu(){
+  try{var d=localStorage.getItem('srm_menu');return d?JSON.parse(d):DEFAULTS;}catch(e){return DEFAULTS;}
+}
+function getOrders(){
+  try{var d=localStorage.getItem('srm_orders');return d?JSON.parse(d):[];}catch(e){return[];}
+}
+function saveOrders(orders){try{localStorage.setItem('srm_orders',JSON.stringify(orders));}catch(e){}}
+function getNotifications(){
+  try{var d=localStorage.getItem('srm_notifications');return d?JSON.parse(d):[];}catch(e){return[];}
+}
+function saveNotifications(n){try{localStorage.setItem('srm_notifications',JSON.stringify(n));}catch(e){}}
+
+function getEffectivePrice(item){
+  if(!item.offer||item.offer<=0) return item.price;
+  return Math.round(item.price*(1-item.offer/100));
+}
+
+function renderMenu(filter){
+  var items=getMenu();
+  if(filter&&filter!=='all') items=items.filter(function(i){return i.cat===filter;});
+  var grid=document.getElementById('menuGrid');
+  if(!items.length){grid.innerHTML='<p style="color:var(--muted);padding:2rem">No items in this category.</p>';return;}
+  grid.innerHTML=items.map(function(item){
+    var effPrice=getEffectivePrice(item);
+    var priceHtml=item.offer>0
+      ?('<s>₹'+item.price+'</s> <span class="orig">₹'+effPrice+'</span>')
+      :('₹'+effPrice);
+    return '<div class="mcard'+(item.available?'':' unavailable')+'" id="mcard-'+item.id+'">'
+      +'<div class="cimg '+(BG[item.cat]||'warm')+'">'
+      +'<span style="font-size:3.8rem">'+item.emoji+'</span>'
+      +(item.bestseller?'<span class="bs-tag">⭐ Bestseller</span>':'')
+      +(item.offer>0?'<span class="offer-tag">'+item.offer+'% OFF</span>':'')
+      +(!item.available?'<div class="unavail-tag">Unavailable</div>':'')
+      +'<div class="'+(item.type==='veg'?'vbadge':'nvbadge')+'"></div>'
+      +'</div>'
+      +'<div class="cbody">'
+      +'<div class="stars">'+('★'.repeat(item.rating))+'</div>'
+      +'<h3>'+item.name+'</h3>'
+      +'<p>'+item.desc+'</p>'
+      +'<div class="cfoot">'
+      +'<div class="cprice">'+priceHtml+'</div>'
+      +'<div id="ctrl-'+item.id+'">'+renderCtrl(item.id,item)+'</div>'
+      +'</div></div></div>';
+  }).join('');
+}
+
+function renderCtrl(id,item){
+  if(!item) item=getMenu().find(function(i){return i.id===id;});
+  if(!item||!item.available) return '<span style="font-size:.78rem;color:#bbb">Unavailable</span>';
+  var qty=cart[id]?cart[id].qty:0;
+  if(qty===0) return '<button class="add-btn" onclick="addItem('+id+')">+ Add</button>';
+  return '<div class="qty-ctrl"><button onclick="changeQty('+id+',-1)">−</button><span>'+qty+'</span><button onclick="changeQty('+id+',1)">+</button></div>';
+}
+
+function addItem(id){
+  var item=getMenu().find(function(i){return i.id===id;});
+  if(!item) return;
+  if(!cart[id]) cart[id]={id:item.id,name:item.name,emoji:item.emoji,price:getEffectivePrice(item),qty:0};
+  cart[id].qty++;
+  refreshCtrl(id,item);
+  updateCartCount();
+  showToast(item.emoji+' '+item.name+' added!');
+}
+
+function changeQty(id,delta){
+  if(!cart[id]) return;
+  cart[id].qty+=delta;
+  if(cart[id].qty<=0) delete cart[id];
+  var item=getMenu().find(function(i){return i.id===id;});
+  refreshCtrl(id,item);
+  updateCartCount();
+  if(document.getElementById('cartPanel').classList.contains('open')) renderCartBody();
+}
+
+function refreshCtrl(id,item){
+  var el=document.getElementById('ctrl-'+id);
+  if(el) el.innerHTML=renderCtrl(id,item);
+}
+
+function updateCartCount(){
+  var count=Object.values(cart).reduce(function(s,i){return s+i.qty;},0);
+  document.getElementById('cartCount').textContent=count;
+}
+
+function cartSubtotal(){
+  return Object.values(cart).reduce(function(s,i){return s+i.price*i.qty;},0);
+}
+function deliveryCharge(sub){return sub<300?50:0;}
+
+function renderCartBody(){
+  var items=Object.values(cart);
+  var body=document.getElementById('cartBody');
+  if(!items.length){
+    body.innerHTML='<div class="empty-cart"><div class="ei">🍽️</div><p>Your cart is empty.<br>Add some delicious Chettinad dishes!</p></div>';
+    document.getElementById('cartSums').innerHTML='';
+    document.getElementById('delNote').innerHTML='';
+    return;
+  }
+  body.innerHTML=items.map(function(item){
+    return '<div class="ci"><div class="ci-icon">'+item.emoji+'</div>'
+      +'<div class="ci-info"><h4>'+item.name+'</h4><p>₹'+item.price+' each</p></div>'
+      +'<div class="ci-right"><span class="ci-price">₹'+(item.price*item.qty)+'</span>'
+      +'<div class="ci-qty"><button onclick="changeQty('+item.id+',-1)">−</button><span>'+item.qty+'</span><button onclick="changeQty('+item.id+',1)">+</button></div>'
+      +'</div></div>';
+  }).join('');
+  var sub=cartSubtotal();
+  var del=deliveryCharge(sub);
+  var total=sub+del;
+  var delClass=del===0?'cs-row del free':'cs-row del';
+  var delText=del===0?'Free 🎉':'+ ₹50';
+  document.getElementById('cartSums').innerHTML=
+    '<div class="cs-row"><span>Subtotal</span><span>₹'+sub+'</span></div>'
+    +'<div class="'+delClass+'"><span>Delivery</span><span>'+delText+'</span></div>'
+    +'<div class="cs-row total"><span>Total</span><strong>₹'+total+'</strong></div>';
+  var note=del===0
+    ?'<span>✅ You qualify for <span>free delivery!</span></span>'
+    :'Add ₹'+(300-sub)+' more to get <span>free delivery</span>';
+  document.getElementById('delNote').innerHTML=note;
+}
+
+function openCart(){
+  document.getElementById('cartPanel').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  renderCartBody();
+}
+function closeCart(){
+  document.getElementById('cartPanel').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function openCheckout(){
+  var items=Object.values(cart);
+  if(!items.length){showToast('Your cart is empty!');return;}
+  var sub=cartSubtotal();
+  var del=deliveryCharge(sub);
+  var total=sub+del;
+  var mini='<h4>Order Summary</h4>'
+    +items.map(function(i){return '<div class="omi"><span>'+i.emoji+' '+i.name+' ×'+i.qty+'</span><span>₹'+(i.price*i.qty)+'</span></div>';}).join('')
+    +'<div class="omi '+(del===0?'del free':'del')+'"><span>Delivery</span><span>'+(del===0?'Free 🎉':'₹50')+'</span></div>'
+    +'<div class="omi total"><span>Total to Pay</span><strong>₹'+total+'</strong></div>';
+  document.getElementById('orderMini').innerHTML=mini;
+  document.getElementById('checkoutModal').classList.add('open');
+  closeCart();
+}
+function closeCheckout(){
+  document.getElementById('checkoutModal').classList.remove('open');
+}
+
+function placeOrder(){
+  var name=document.getElementById('fname').value.trim();
+  var phone=document.getElementById('fphone').value.trim();
+  var addr=document.getElementById('faddr').value.trim();
+  var note=document.getElementById('fnote').value.trim();
+  var valid=true;
+  document.getElementById('nameErr').style.display='none';
+  document.getElementById('phoneErr').style.display='none';
+  document.getElementById('addrErr').style.display='none';
+  if(!name){document.getElementById('nameErr').style.display='block';valid=false;}
+  var ph=phone.replace(/\D/g,'');
+  if(ph.length<10){document.getElementById('phoneErr').style.display='block';valid=false;}
+  if(!addr){document.getElementById('addrErr').style.display='block';valid=false;}
+  if(!valid) return;
+  var items=Object.values(cart);
+  var sub=cartSubtotal();
+  var del=deliveryCharge(sub);
+  var total=sub+del;
+  var fmtPhone=ph.length===10?'+91 '+ph.slice(0,5)+' '+ph.slice(5):phone;
+  var now=new Date();
+  var orderId='SRM-'+String(orderCounter).padStart(4,'0');
+  orderCounter++;
+  var order={
+    id:orderId,name:name,phone:fmtPhone,address:addr,note:note,
+    items:items.map(function(i){return {name:i.name,emoji:i.emoji,qty:i.qty,price:i.price,subtotal:i.price*i.qty};}),
+    subtotal:sub,delivery:del,total:total,payment:'Cash on Delivery',
+    status:'New',
+    time:now.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    timestamp:now.getTime(),notified:false
+  };
+  var orders=getOrders();
+  orders.unshift(order);
+  saveOrders(orders);
+  document.getElementById('successId').textContent='Order #'+orderId;
+  closeCheckout();
+  cart={};
+  updateCartCount();
+  renderMenu('all');
+  document.querySelectorAll('.cat').forEach(function(b){b.classList.remove('active');});
+  document.querySelector('.cat').classList.add('active');
+  ['fname','fphone','faddr','fnote'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('successBg').classList.add('open');
+}
+function closeSuccess(){document.getElementById('successBg').classList.remove('open');}
+
+function filterMenu(cat,btn){
+  document.querySelectorAll('.cat').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderMenu(cat);
+  Object.keys(cart).forEach(function(id){
+    var item=getMenu().find(function(i){return i.id===parseInt(id);});
+    refreshCtrl(parseInt(id),item);
+  });
+}
+
+// NOTIFICATIONS
+function getUnreadNotifs(){
+  var notifs=getNotifications();
+  return notifs.filter(function(n){return !n.read;});
+}
+
+function updateNotifDot(){
+  var unread=getUnreadNotifs();
+  document.getElementById('notifDot').className='notif-dot'+(unread.length?' show':'');
+}
+
+function renderNotifList(){
+  var notifs=getNotifications();
+  var list=document.getElementById('notifList');
+  if(!notifs.length){list.innerHTML='<div class="no-notif">No notifications yet</div>';return;}
+  list.innerHTML=notifs.slice(0,10).map(function(n){
+    return '<div class="notif-item'+(n.read?'':' unread')+'">'
+      +'<div class="notif-icon">'+n.icon+'</div>'
+      +'<div class="notif-content"><h4>'+n.title+'</h4><p>'+n.msg+'</p><div class="ntime">'+n.time+'</div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function toggleNotifPanel(){
+  var panel=document.getElementById('notifPanel');
+  var isOpen=panel.classList.toggle('open');
+  if(isOpen){
+    renderNotifList();
+    var notifs=getNotifications();
+    notifs.forEach(function(n){n.read=true;});
+    saveNotifications(notifs);
+    updateNotifDot();
+  }
+}
+
+function showOnwayBanner(orderId,msg){
+  document.getElementById('onwayMsg').textContent=msg||'Our delivery partner is heading to your location. Please keep cash ready.';
+  document.getElementById('onwayBanner').classList.add('show');
+  setTimeout(function(){document.getElementById('onwayBanner').classList.remove('show');},10000);
+}
+function closeOnwayBanner(){document.getElementById('onwayBanner').classList.remove('show');}
+
+function checkPendingNotifications(){
+  var notifs=getNotifications();
+  var unread=notifs.filter(function(n){return !n.read&&n.type==='onway';});
+  if(unread.length){
+    showOnwayBanner(unread[0].orderId,unread[0].msg);
+  }
+  updateNotifDot();
+}
+
+// BroadcastChannel for real-time
+try{
+  var bc=new BroadcastChannel('srm_channel');
+  bc.onmessage=function(e){
+    if(e.data&&e.data.type==='order_onway'){
+      showOnwayBanner(e.data.orderId,e.data.msg);
+      var notifs=getNotifications();
+      notifs.unshift({id:Date.now(),type:'onway',orderId:e.data.orderId,icon:'🛵',title:'Order On the Way!',msg:e.data.msg,time:new Date().toLocaleTimeString('en-IN'),read:false});
+      saveNotifications(notifs);
+      updateNotifDot();
+    }
+    if(e.data&&e.data.type==='menu_updated'){
+      renderMenu('all');
+      document.querySelectorAll('.cat').forEach(function(b){b.classList.remove('active');});
+      document.querySelector('.cat').classList.add('active');
+    }
+  };
+}catch(e){}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+
+// INIT
+renderMenu('all');
+checkPendingNotifications();
+
+// Poll for menu changes every 5s
+setInterval(function(){
+  var c=document.querySelector('.cat.active');
+  var filter=c?c.textContent.replace(/[🍛🥘🥐🫓🍮🥤\s]/g,'').toLowerCase():'all';
+  if(filter==='all'||filter==='') renderMenu('all');
+},8000);
+</script>
+</body>
+</html>
